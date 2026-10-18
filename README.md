@@ -11,6 +11,9 @@ index.html          the portfolio site itself
 bridge/              deployed static page for the bridge bidding trainer
 f1/                  deployed static page for the F1 SQL challenge
 jeopardy/            deployed static page for the jeopardy trainer
+jobs/                deployed copy of JobScout's page (source and data pipeline live in
+                       github.com/doogalrizz-ux/jobscout-project; update with
+                       `python -m jobscout site ../datasorcerer/jobs/index.html <data url>`)
 
 bridge-trainer/      full source for the bridge trainer
   frontend/            the app UI (same file as deployed to bridge/)
