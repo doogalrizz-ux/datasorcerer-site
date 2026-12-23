@@ -287,7 +287,9 @@
 
     /* ── Responsive ─────────────────────────────────── */
     @media (max-width: 600px) {
-      .nav-links { gap: 1rem; }
+      nav { flex-wrap: wrap; gap: 0.25rem 1rem; }
+      .nav-links { flex-wrap: wrap; gap: 0.25rem 0.6rem; }
+      .nav-links a { letter-spacing: 0.02em; white-space: nowrap; }
       #hero { padding: 4rem 0; }
       h2 { font-size: 1.6rem; }
     }
