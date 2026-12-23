@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobScout: Shipping a $0 Job Search Tool with Claude Code — datasorcerer.net</title>
+  <meta name="description" content="How I built JobScout with Claude Code: a free, open-source job search tool that scans about 5,000 company career sites every morning and costs $0 a month to run." />
+  <meta name="author" content="Greg Macgowan" />
+  <link rel="canonical" href="https://datasorcerer.net/jobs/case-study/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="datasorcerer.net" />
+  <meta property="og:title" content="JobScout: Shipping a $0 Job Search Tool with Claude Code" />
+  <meta property="og:description" content="How I built JobScout with Claude Code: a free, open-source job search tool that scans about 5,000 company career sites every morning and costs $0 a month to run." />
+  <meta property="og:url" content="https://datasorcerer.net/jobs/case-study/" />
+  <meta property="og:image" content="https://datasorcerer.net/jobs/case-study/preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="JobScout: Shipping a $0 Job Search Tool with Claude Code, by Greg Macgowan" />
+  <meta property="article:published_time" content="2026-10-29" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0b0e17; --surface: #131722; --border: #1e2435; --rule: #2b3349;
+      --gold: #c9a84c; --gold-dim: #8a6e2f; --teal: #4ec9b0;
+      --text: #d4d8e8; --muted: #8a90a8; --heading: #eef0f8;
+    }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { background: var(--bg); color: var(--text); font-family: 'Georgia', serif; font-size: 1.05rem; line-height: 1.75; font-variant-numeric: lining-nums; }
+    a { color: var(--gold); text-decoration: none; }
+    a:hover { color: var(--teal); }
+    main a:not(.btn) { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .container { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+
+    nav { position: sticky; top: 0; z-index: 10; background: rgba(11, 14, 23, 0.95); border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.25rem 1rem;
+      font-family: 'Courier New', monospace; }
+    .nav-brand { font-size: 0.9rem; letter-spacing: 0.08em; }
+    .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+    .nav-links a { font-size: 0.8rem; letter-spacing: 0.1em; color: var(--muted); }
+    .nav-links a:hover { color: var(--gold); }
+
+    .top { padding: 4rem 0 2.5rem; border-bottom: 1px solid var(--border); }
+    .label { font-family: 'Courier New', monospace; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.7rem); color: var(--heading); font-weight: normal; line-height: 1.2; margin-bottom: 1rem; }
+    .byline { font-family: 'Courier New', monospace; font-size: 0.9rem; color: var(--muted); margin-bottom: 1.75rem; }
+    .btns { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn { font-family: 'Courier New', monospace; font-size: 0.85rem; border: 1px solid var(--gold-dim); border-radius: 4px; padding: 0.5rem 1rem; }
+    .btn:hover { border-color: var(--teal); }
+
+    section { padding: 2.75rem 0 0; scroll-margin-top: 2rem; }
+    h2 { font-size: 1.6rem; color: var(--heading); font-weight: normal; line-height: 1.3; margin-bottom: 1rem; }
+    p { margin-bottom: 1.1rem; }
+    ul.points { margin: 0 0 1.1rem 1.25rem; }
+    ul.points li { margin-bottom: 0.7rem; }
+    ul.points strong { color: var(--heading); }
+
+    .table-wrap { margin: 1.5rem 0; }
+    table { border-collapse: collapse; width: 100%; font-size: 0.95rem; line-height: 1.5; }
+    table.two { max-width: 560px; }
+    caption { text-align: left; font-family: 'Courier New', monospace; font-size: 0.8rem; color: var(--gold); padding-bottom: 0.5rem; }
+    th, td { border: 1px solid var(--rule); padding: 0.55rem 0.8rem; text-align: left; vertical-align: top; }
+    thead th, thead td { background: var(--surface); color: var(--muted); font-weight: normal; }
+    tbody th { font-weight: normal; color: var(--heading); }
+    table.stack th:first-child { width: 22%; }
+
+    figure { margin: 1.75rem 0; }
+    .fig-title { font-weight: bold; color: var(--heading); margin-bottom: 0.9rem; }
+    figcaption { font-size: 0.9rem; color: var(--muted); margin-top: 0.75rem; }
+    figure svg { display: block; width: 100%; height: auto; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    svg.dn { display: none; max-width: 420px; }
+    .box { fill: var(--surface); stroke: var(--gold-dim); }
+    .bt { fill: var(--heading); font-size: 14px; font-weight: 600; }
+    .bl { fill: var(--text); font-size: 12.5px; }
+    .bm, .lab { fill: var(--muted); font-size: 12.5px; }
+    .line { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+    .head { fill: var(--muted); }
+
+    .download { margin-top: 3rem; padding: 1.75rem 0 3.5rem; border-top: 1px solid var(--border); }
+    footer { padding: 2rem 0; border-top: 1px solid var(--border); text-align: center; font-family: 'Courier New', monospace; font-size: 0.78rem; color: var(--muted); }
+    footer a { color: var(--muted); }
+
+    @media screen and (max-width: 760px) {
+      svg.dw { display: none; }
+      svg.dn { display: block; }
+    }
+    @media screen and (max-width: 600px) {
+      .top { padding: 2.5rem 0 2rem; }
+      .nav-links { gap: 1rem; }
+      table.stack, table.stack caption, table.stack tbody, table.stack tr, table.stack th, table.stack td { display: block; width: auto; }
+      table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      table.stack tr { border: 1px solid var(--rule); border-radius: 4px; margin-bottom: 0.8rem; background: var(--surface); padding: 0.7rem 0.9rem; }
+      table.stack tbody th, table.stack td { border: 0; padding: 0; }
+      table.stack tbody th:first-child { width: auto; font-weight: bold; }
+      table.stack td { margin-top: 0.4rem; }
+      table.stack td::before { content: attr(data-label); display: block; font-family: 'Courier New', monospace; font-size: 0.75rem; color: var(--muted); }
+      table.stack td.empty { display: none; }
+    }
+    @media print {
+      @page { margin: 18mm 16mm; }
+      :root { --bg: #fff; --surface: #fff; --border: #ccc; --rule: #bbb; --gold: #000; --gold-dim: #777; --teal: #000; --text: #000; --muted: #444; --heading: #000; }
+      body { font-size: 10.5pt; line-height: 1.5; }
+      nav, .download, footer { display: none; }
+      .container { max-width: none; padding: 0; }
+      .top { padding: 0 0 1rem; }
+      .btn { border: 0; padding: 0; }
+      .btns { display: block; }
+      .btn { display: block; }
+      .btn::after { content: " (" attr(data-print) ")"; }
+      section { padding-top: 1.4rem; }
+      h1 { font-size: 22pt; } h2 { font-size: 15pt; }
+      h2, .fig-title, caption { break-after: avoid; }
+      table, tr, figure, li { break-inside: avoid; }
+      p:has(+ ul), p:has(+ .table-wrap) { break-after: avoid; }
+      p { orphans: 3; widows: 3; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="nav-brand" href="/">datasorcerer.net</a>
+    <ul class="nav-links">
+      <li><a href="/#portfolio">Portfolio</a></li>
+      <li><a href="/jobs/">JobScout</a></li>
+    </ul>
+  </nav>
+
+  <header class="top">
+    <div class="container">
+      <p class="label">// case study</p>
+      <h1>JobScout: Shipping a $0 Job Search Tool with Claude Code</h1>
+      <p class="byline"><time datetime="2026-10-29">Oct 29, 2026</time> · Greg Macgowan</p>
+      <div class="btns">
+        <a class="btn" href="/jobs/" data-print="datasorcerer.net/jobs">Try JobScout →</a>
+        <a class="btn" href="https://github.com/doogalrizz-ux/jobscout-project" data-print="github.com/doogalrizz-ux/jobscout-project">Source on GitHub →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="glance">
+      <h2>At a glance</h2>
+      <p>JobScout is a free, open-source job search tool that scans about 5,000 company career sites every morning and publishes roughly 50,000 open jobs as a searchable page. I built it with Claude Code in about two weeks, and it costs $0 a month to run.</p>
+      <div class="table-wrap"><table class="two" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Measure</th><th role="columnheader" scope="col">Value</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Companies scanned daily</th><td role="cell" data-label="Value">~5,000</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Jobs collected per run</th><td role="cell" data-label="Value">~50,000</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">First full run time</th><td role="cell" data-label="Value">~2 hours</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">First conversation to launch</th><td role="cell" data-label="Value">~2 weeks</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Monthly running cost</th><td role="cell" data-label="Value">$0</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Unique visitors, first 24 hours</th><td role="cell" data-label="Value">~770</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">JobScout page loads, first 24 hours</th><td role="cell" data-label="Value">~1,070</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Server errors during launch spike</th><td role="cell" data-label="Value">0</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">LinkedIn post impressions</th><td role="cell" data-label="Value">~53,600 across two posts</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section id="problem">
+      <h2>The problem</h2>
+      <p>Job seekers are paying about $60 a month for tools that find openings for them. Those tools charge people during one of the most stressful periods of their lives, and I find that morally problematic.</p>
+      <p>I was in that position myself after a reduction in force. I wanted the same capability for my own search, and then for anyone who needed it, without charging them or taking anything from them.</p>
+    </section>
+    <section id="constraint">
+      <h2>The constraint</h2>
+      <p>The project had one hard rule from day one: it must cost $0 a month, forever. That meant no hosting bills, no accounts, no payments, no subscriptions, and no tracking.</p>
+      <p>Every technical decision below follows from that rule. A cheap solution was not good enough; it had to be free, so it could stay free for the people using it.</p>
+    </section>
+    <section id="version-1">
+      <h2>Version 1: the AI agent approach</h2>
+      <p>My first attempt used Claude's agentic browsing to check about 100 job boards each morning. It used about 60% of my 5-hour usage limit every day and still didn't surface enough jobs.</p>
+      <p>The results also contained hallucinations: jobs and details that weren't real. And it only served me. It was expensive, unreliable, and impossible to share.</p>
+    </section>
+    <section id="pivot">
+      <h2>The pivot: the right tool for each job</h2>
+      <p>Collecting job postings is a mechanical task, so I moved it to plain Python scraping and kept AI for the parts that need judgment: ranking jobs against my background and tailoring resumes.</p>
+      <div class="table-wrap"><table class="stack" role="table">
+        <thead role="rowgroup"><tr role="row"><td role="cell"></td><th role="columnheader" scope="col">Agent approach</th><th role="columnheader" scope="col">Current approach</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Sources checked</th><td role="cell" data-label="Agent approach">~100 job boards</td><td role="cell" data-label="Current approach">~5,000 company career sites</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Jobs found</th><td role="cell" data-label="Agent approach">Too few</td><td role="cell" data-label="Current approach">~50,000 per day</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">AI usage</th><td role="cell" data-label="Agent approach">~60% of 5-hour limit, for collection</td><td role="cell" data-label="Current approach">~10%, for scoring 80–100 jobs</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Hallucinations</th><td role="cell" data-label="Agent approach">Yes</td><td role="cell" data-label="Current approach">None in collection (deterministic code)</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Who can use it</th><td role="cell" data-label="Agent approach">Only me</td><td role="cell" data-label="Current approach">Anyone</td></tr>
+        </tbody>
+      </table></div>
+      <p>Once I was scanning 5,000 companies anyway, a public front end was a small addition. Moving the scan from my own computer to GitHub made it free and always on.</p>
+      <p>The AI scoring layer stays outside the public tool. It runs on my existing Claude plan, and the repository includes it as an unsupported extra for anyone who wants to adapt it. The public product itself costs $0.</p>
+    </section>
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <p>JobScout splits into a free trigger, a free scan and free hosting. The big data file never touches my Cloudflare site; browsers fetch it straight from GitHub Pages.</p>
+      <figure>
+        <p class="fig-title">Every part of JobScout runs on a free tier</p>
+        <svg class="dw" viewBox="0 0 780 330" role="img" aria-labelledby="dw-t dw-d" xmlns="http://www.w3.org/2000/svg">
+          <title id="dw-t">Every part of JobScout runs on a free tier</title>
+          <desc id="dw-d">The Cloudflare Worker trigger starts the GitHub Actions scan, which publishes to GitHub Pages. The Worker checks GitHub Pages for today's jobs.json. The visitor's browser loads the page shell from the Cloudflare site, jobs.json from GitHub Pages, and job descriptions from the job board APIs.</desc>
+          <defs><marker id="dw-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L8 4L0 8z"/></marker></defs>
+          <path class="line" marker-end="url(#dw-a)" d="M670 40V20H110V39"/>
+          <text class="lab" x="390" y="13" text-anchor="middle">Worker checks for today's jobs.json</text>
+          <path class="line" marker-end="url(#dw-a)" d="M219 97H280"/>
+          <path class="line" marker-end="url(#dw-a)" d="M499 97H560"/>
+          <path class="line" marker-end="url(#dw-a)" d="M670 154V198H450V229"/>
+          <text class="lab" x="560" y="191" text-anchor="middle">jobs.json from GitHub</text>
+          <path class="line" marker-end="url(#dw-a)" d="M219 278H280"/>
+          <path class="line" marker-end="url(#dw-a)" d="M561 278H500"/>
+          <rect class="box" x="1" y="40" width="218" height="114" rx="7"/><text class="bt" x="13" y="63">Cloudflare Worker trigger</text><text class="bl" x="13" y="82">Runs 09:30 and 10:30 UTC</text><text class="bl" x="13" y="100">Checks for today's data</text><text class="bl" x="13" y="118">Starts the scan if missing</text><text class="bm" x="13" y="136">GitHub schedules = fallback</text>
+          <rect class="box" x="281" y="40" width="218" height="114" rx="7"/><text class="bt" x="293" y="63">GitHub Actions scan</text><text class="bl" x="293" y="82">Python, ~5,000 career sites</text><text class="bl" x="293" y="100">~50,000 jobs per run</text><text class="bl" x="293" y="118">Saves every 100 jobs</text><text class="bl" x="293" y="136">Keeps first-seen dates</text>
+          <rect class="box" x="561" y="40" width="218" height="114" rx="7"/><text class="bt" x="573" y="63">GitHub Pages</text><text class="bl" x="573" y="82">jobs.json, ~4 MB compressed</text><text class="bl" x="573" y="100">Workday descriptions</text><text class="bl" x="573" y="118">Deployed, not committed</text><text class="bm" x="573" y="136">Free tier, ~100 GB/month</text>
+          <rect class="box" x="1" y="230" width="218" height="96" rx="7"/><text class="bt" x="13" y="253">Cloudflare site</text><text class="bl" x="13" y="272">Serves the page shell</text><text class="bl" x="13" y="290">datasorcerer.net/jobs</text><text class="bm" x="13" y="308">No cookies or accounts</text>
+          <rect class="box" x="281" y="230" width="218" height="96" rx="7"/><text class="bt" x="293" y="253">Visitor's browser</text><text class="bl" x="293" y="272">Loads the page shell</text><text class="bl" x="293" y="290">Fetches jobs.json directly</text><text class="bl" x="293" y="308">Gets descriptions on demand</text>
+          <rect class="box" x="561" y="230" width="218" height="96" rx="7"/><text class="bt" x="573" y="253">Job board APIs</text><text class="bl" x="573" y="272">Greenhouse, Lever, others</text><text class="bl" x="573" y="290">Job descriptions</text><text class="bm" x="573" y="308">Fetched by the browser</text>
+        </svg>
+        <svg class="dn" viewBox="0 0 340 718" role="img" aria-labelledby="dn-t dn-d" xmlns="http://www.w3.org/2000/svg">
+          <title id="dn-t">Every part of JobScout runs on a free tier</title>
+          <desc id="dn-d">The Cloudflare Worker trigger starts the GitHub Actions scan, which publishes to GitHub Pages. The Worker checks GitHub Pages for today's jobs.json. The visitor's browser loads the page shell from the Cloudflare site, jobs.json from GitHub Pages, and job descriptions from the job board APIs.</desc>
+          <defs><marker id="dn-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0L8 4L0 8z"/></marker></defs>
+          <path class="line" marker-end="url(#dn-a)" d="M307 375H330V24H154V43"/>
+          <text class="lab" x="170" y="15" text-anchor="middle">Worker checks for today's jobs.json</text>
+          <path class="line" marker-end="url(#dn-a)" d="M154 158V183"/>
+          <path class="line" marker-end="url(#dn-a)" d="M154 298V323"/>
+          <path class="line" marker-end="url(#dn-a)" d="M154 438V483"/>
+          <text class="lab" x="166" y="465">jobs.json from GitHub</text>
+          <path class="line" marker-end="url(#dn-a)" d="M82 620V581"/>
+          <path class="line" marker-end="url(#dn-a)" d="M256 620V581"/>
+          <rect class="box" x="1" y="44" width="306" height="114" rx="7"/><text class="bt" x="13" y="67">Cloudflare Worker trigger</text><text class="bl" x="13" y="86">Runs 09:30 and 10:30 UTC</text><text class="bl" x="13" y="104">Checks for today's data</text><text class="bl" x="13" y="122">Starts the scan if missing</text><text class="bm" x="13" y="140">GitHub schedules = fallback</text>
+          <rect class="box" x="1" y="184" width="306" height="114" rx="7"/><text class="bt" x="13" y="207">GitHub Actions scan</text><text class="bl" x="13" y="226">Python, ~5,000 career sites</text><text class="bl" x="13" y="244">~50,000 jobs per run</text><text class="bl" x="13" y="262">Saves every 100 jobs</text><text class="bl" x="13" y="280">Keeps first-seen dates</text>
+          <rect class="box" x="1" y="324" width="306" height="114" rx="7"/><text class="bt" x="13" y="347">GitHub Pages</text><text class="bl" x="13" y="366">jobs.json, ~4 MB compressed</text><text class="bl" x="13" y="384">Workday descriptions</text><text class="bl" x="13" y="402">Deployed, not committed</text><text class="bm" x="13" y="420">Free tier, ~100 GB/month</text>
+          <rect class="box" x="1" y="484" width="338" height="96" rx="7"/><text class="bt" x="13" y="507">Visitor's browser</text><text class="bl" x="13" y="526">Loads the page shell</text><text class="bl" x="13" y="544">Fetches jobs.json directly</text><text class="bl" x="13" y="562">Gets descriptions on demand</text>
+          <rect class="box" x="1" y="620" width="164" height="96" rx="7"/><text class="bt" x="13" y="643">Cloudflare site</text><text class="bl" x="13" y="662">Serves the page shell</text><text class="bl" x="13" y="680">datasorcerer.net/jobs</text><text class="bm" x="13" y="698">No cookies or accounts</text>
+          <rect class="box" x="175" y="620" width="164" height="96" rx="7"/><text class="bt" x="187" y="643">Job board APIs</text><text class="bl" x="187" y="662">Greenhouse, Lever, others</text><text class="bl" x="187" y="680">Job descriptions</text><text class="bm" x="187" y="698">Fetched by the browser</text>
+        </svg>
+        <figcaption>JobScout architecture · 6 parts, all on free tiers</figcaption>
+      </figure>
+      <p>Three design choices do most of the work:</p>
+      <ul class="points">
+        <li><strong>The trigger checks the outcome, not the process.</strong> Instead of asking "did the run fail?", the Worker asks "is today's data published?" That one check covers failed runs, dropped runs and runs that never started, and it never starts a second scan while one is running. Its GitHub token is scoped to this one repo's Actions, stored as a secret, and the Worker has no public URL.</li>
+        <li><strong>The published output is the state store.</strong> Each scan reads yesterday's published file to keep every job's "first seen" date. That gives a stateful pipeline with no database.</li>
+        <li><strong>Inputs are versioned; outputs are not.</strong> The list of company boards is committed weekly. The 25 MB of daily job data is deployed without going into git, so the repository doesn't grow by 25 MB a day.</li>
+      </ul>
+    </section>
+    <section id="what-broke">
+      <h2>What broke and how it was fixed</h2>
+      <p>Three failures in testing shaped the pipeline. Each is a standard data-engineering reliability lesson.</p>
+      <div class="table-wrap"><table class="stack" role="table">
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Failure</th><th role="columnheader" scope="col">What happened</th><th role="columnheader" scope="col">Fix</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">No timeouts</th><td role="cell" data-label="What happened">One slow or hung site could stall the whole scan, so it never finished.</td><td role="cell" data-label="Fix">Per-request timeouts, so one bad site can't hold up 5,000.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">No checkpointing</th><td role="cell" data-label="What happened">Results stayed in memory until the end. One run failed with only 20 sites left and lost all ~50,000 records, about 2 hours of work.</td><td role="cell" data-label="Fix">Results are written to file in batches of 100 jobs, so a failure costs one site, not the day.</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Dropped schedule</th><td role="cell" data-label="What happened">GitHub's scheduler cancelled the 5 AM run during peak load; it never started.</td><td role="cell" data-label="Fix">A Cloudflare Worker became the primary trigger (see <a href="#architecture">Architecture</a>). GitHub's own schedules stay on as a fallback.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section id="launch">
+      <h2>Launch results: first 24 hours</h2>
+      <p>The site never failed during launch: zero server errors through a traffic jump of about 2,700%.</p>
+      <div class="table-wrap"><table class="stack" role="table">
+        <caption>First 24 hours</caption>
+        <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Measure</th><th role="columnheader" scope="col">Value</th><th role="columnheader" scope="col">Source</th></tr></thead>
+        <tbody role="rowgroup">
+          <tr role="row"><th role="rowheader" scope="row">Unique visitors</th><td role="cell" data-label="Value">~770</td><td role="cell" data-label="Source">Cloudflare traffic</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Visits</th><td role="cell" data-label="Value">~1,630</td><td role="cell" data-label="Source">Cloudflare traffic</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">JobScout page loads</th><td role="cell" data-label="Value">~1,070</td><td role="cell" data-label="Source">Cloudflare top paths</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Server (5xx) errors</th><td role="cell" data-label="Value">0</td><td role="cell" data-label="Source">Cloudflare traffic</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Countries reached</th><td role="cell" data-label="Value">9+ (US, UK, Canada, Australia, India, Sweden, Germany, Mexico, South Africa)</td><td role="cell" data-label="Source">Cloudflare traffic</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">GitHub repo visitors</th><td role="cell" data-label="Value">202 unique, mostly from LinkedIn</td><td role="cell" data-label="Source">GitHub traffic</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Forks</th><td role="cell" data-label="Value">3</td><td role="cell" data-label="Source">GitHub</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">LinkedIn profile viewers</th><td role="cell" data-label="Value">1,214</td><td role="cell" data-label="Source">LinkedIn</td></tr>
+          <tr role="row"><th role="rowheader" scope="row">Hosting cost</th><td role="cell" data-label="Value">$0</td><td role="cell" data-label="Source" class="empty"></td></tr>
+        </tbody>
+      </table></div>
+      <p>GitHub visitors went straight to the workflows folder, the example config and the company registry. Technical readers wanted to see how it works, not just use it.</p>
+      <p>LinkedIn reach came from two posts. My personal post drew 48,376 impressions and 476 engagements (about 1.0%). A pinned post in the Verizon Alumni group drew 5,255 impressions and 216 engagements (about 4.1%): a smaller, targeted audience engaged at four times the rate.</p>
+    </section>
+    <section id="claude-code">
+      <h2>How I worked with Claude Code</h2>
+      <p>Claude Code made almost all of the technical decisions. My role was product owner: setting the constraints, describing the outcome, testing the results, and deciding when it was ready to ship.</p>
+      <p>I never handed it a finished spec. The work was a running design conversation: "Here's the output I'm imagining, here's what we'd need to get there, and costs have to stay under this." Then we iterated.</p>
+      <p>What stayed mine:</p>
+      <ul class="points">
+        <li><strong>The constraints.</strong> $0 a month, no tracking, no accounts. These shaped every technical choice.</li>
+        <li><strong>The pivot away from AI for collection.</strong> I saw the token burn and the hallucinations firsthand and moved scraping to deterministic code.</li>
+        <li><strong>Testing and acceptance.</strong> I found the timeout, checkpointing and scheduling failures by running it and watching it fail.</li>
+        <li><strong>Checking its explanations.</strong> When I asked Claude Code to explain the architecture for this write-up, one of its answers misread a Cloudflare traffic figure as a file size. AI-written explanations of your own system still need verifying.</li>
+      </ul>
+    </section>
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <p>JobScout has no cookies, no accounts and no analytics on my end. The page loads job data from GitHub and, for job descriptions, from public job board APIs such as Greenhouse and Lever, which see a visitor's IP address like any website would.</p>
+      <p>One honest note: Cloudflare's Web Analytics beacon was switched on by default for about the first two hours after launch. When I noticed, I turned it off and never opened that data. Lesson: audit your platform's defaults before launch, not after.</p>
+    </section>
+    <section id="at-10x">
+      <h2>What I'd change at 10x</h2>
+      <p>The first ceiling is bandwidth on GitHub Pages, not compute. Pages has a soft limit of about 100 GB a month, and each fresh load of the job data is about 4 MB compressed. Launch day used roughly 4 GB; at that rate the limit would arrive in about three weeks.</p>
+      <ul class="points">
+        <li><strong>Move the data to Cloudflare R2.</strong> Its free tier charges no egress fees, so it still fits $0. Only the data URL setting would change.</li>
+        <li><strong>Split the data file.</strong> Many launch visitors came from phones. Downloading 4 MB and parsing a 25 MB file is heavy on a phone; splitting by company or date would cut that.</li>
+        <li><strong>Fix caching on the site shell.</strong> Cloudflare's cache hit rate was 0% at launch. It didn't matter at this scale, but a longer edge cache would at 10x.</li>
+      </ul>
+    </section>
+    <section id="next">
+      <h2>What's next</h2>
+      <p>The next step is resume-to-job matching for everyone, free, which is what paid tools charge for. Part of that work is testing whether a cheaper model such as Gemini Flash scores jobs well enough to replace Opus, so the feature can stay at $0.</p>
+      <p>JobScout is live at <a href="/jobs/">datasorcerer.net/jobs</a> and open source at <a href="https://github.com/doogalrizz-ux/jobscout-project">github.com/doogalrizz-ux/jobscout-project</a>.</p>
+    </section>
+
+    <div class="download">
+      <a href="jobscout-case-study.pdf" download>Download this case study as a PDF</a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">Greg Macgowan &nbsp;·&nbsp; <a href="/">datasorcerer.net</a></div>
+  </footer>
+</body>
+</html>

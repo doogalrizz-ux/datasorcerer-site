@@ -263,6 +263,15 @@
       margin-top: 0.25rem;
     }
 
+    .portfolio-card-note { flex: none; color: var(--text); }
+
+    .portfolio-card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.25rem;
+    }
+    .portfolio-card-link:hover { color: var(--teal); }
+
     /* ── Footer ─────────────────────────────────────── */
     footer {
       padding: 3rem 0;
@@ -416,11 +425,15 @@
         Work in progress — projects added as they're built.
       </p>
       <div class="portfolio-grid">
-        <a href="/jobs/" class="portfolio-card">
-          <div class="portfolio-card-title">JobScout</div>
+        <div class="portfolio-card">
+          <div class="portfolio-card-title"><a href="/jobs/">JobScout</a></div>
           <div class="portfolio-card-desc">Fresh US job leads every morning from ~5,000 company career sites (Greenhouse, Ashby, Lever, Workday, SmartRecruiters). Filter by role, location and pay; export matches for AI scoring. Python pipeline on GitHub Actions, free and open source.</div>
-          <div class="portfolio-card-link">Find jobs →</div>
-        </a>
+          <div class="portfolio-card-desc portfolio-card-note">Launch: ~770 unique visitors in the first 24 hours, $0/month to run.</div>
+          <div class="portfolio-card-links">
+            <a href="/jobs/" class="portfolio-card-link">Find jobs →</a>
+            <a href="/jobs/case-study/" class="portfolio-card-link">Read the case study →</a>
+          </div>
+        </div>
         <a href="/jeopardy/" class="portfolio-card">
           <div class="portfolio-card-title">Jeopardy Trainer</div>
           <div class="portfolio-card-desc">30 questions pulled from real Jeopardy episodes — complete categories, honor system scoring, daily leaderboard. Built on Cloudflare Workers + D1.</div>
@@ -444,7 +457,7 @@
   <footer>
     <div class="container">
       <p>Greg Macgowan &nbsp;·&nbsp; datasorcerer.net &nbsp;·&nbsp;
-        <a href="mailto:greg.magowan@gmail.com">greg.magowan@gmail.com</a>
+        <a href="mailto:greg.macgowan@gmail.com">greg.macgowan@gmail.com</a>
       </p>
     </div>
   </footer>
