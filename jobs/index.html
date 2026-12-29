@@ -235,6 +235,15 @@ const ROLES = {
     "onboarding", "implementation", "technical account manager", "client relations", "customer relations", "call center", "contact center"],
   "Data & Analytics": ["data scien", "data analy", "data engineer", "analytics", "business intelligence", "\\bbi\\b",
     "machine learning", "insights", "reporting analyst", "statistic", "quantitative", "decision scien", "data architect"],
+  // "Automation" alone is mostly factory controls and software testing, so it needs an AI or workflow word nearby.
+  "AI & Automation": ["^(?!.*\\b(?:counsel|attorney|auditor|creatives)\\b).*(?:forward[- ]deploy|\\bfde\\b)",
+    "\\b(?:ai|gen ?ai|llm|agentic|agent)\\b(?:(?!electrical|support|sales|policy|native|enabled)[^,(]){0,25}\\b(?:engineer|engineering|developer|builder)\\b",
+    "\\bsoftware engineer\\s?[,(–-]\\s?(?:java & )?(?:enterprise )?(?:ai|agentic)\\b(?! (?:task|security|policy|visuals|native))",
+    "\\bagentic (?:platform )?architect", "\\bagentic ai / ", "\\bapplied ai\\b", "\\bai applied\\b", "\\bai solutions?\\b", "\\bai architect", "solutions? architect\\b.{0,20}\\bai\\b",
+    "\\bai (?:operator|operations|deployment|adoption|transformation|enablement|implementation|consult)",
+    "\\b(?:gtm|go[- ]to[- ]market)\\b.{0,12}\\bengineer",
+    "\\b(?:ai|intelligent|agentic|workflow|business process|robotic process)\\b[^,]{0,15}\\bautomation\\b",
+    "\\bautomation (?:&|and) ai\\b", "\\brpa\\b"],
   "Project & Program Mgmt": ["project manager", "program manager", "\\bpmo\\b", "scrum master", "delivery manager",
     "agile coach", "project coordinator", "program director", "project lead", "technical program"],
   "Network & Telecom": ["network engineer", "\\brf\\b", "telecom", "wireless", "\\b5g\\b", "\\blte\\b", "fiber",
@@ -329,7 +338,7 @@ async function load() {
     const url = r[f.url] || stdUrl;
     return { key: ats + ":" + slug + ":" + r[f.id], id: r[f.id], company: name, ats, slug, file,
       title: r[f.title], loc: r[f.loc] || "", remote: !!r[f.remote], work: r[f.work] || "",
-      smin: r[f.smin], smax: r[f.smax], posted: r[f.posted], seen: r[f.seen], url,
+      smin: r[f.smin], smax: r[f.smax], varies: !!r[f.varies], posted: r[f.posted], seen: r[f.seen], url,
       apply: r[f.apply] || (r[f.url] ? url : stdApply) };
   });
   const gen = new Date(META.generated);
@@ -385,7 +394,7 @@ function card(j) {
       <div><span class="co">${esc(j.company)}</span> <span class="meta">· ${esc(j.loc.length > 110 ? j.loc.slice(0, 110) + "…" : j.loc)}</span></div>
       <div>${pills}</div>
     </div>
-    <div class="side"><div class="money">${esc(pay)}</div><div class="meta">${esc(fmtDate(j.posted || j.seen))}</div></div>
+    <div class="side"><div class="money">${esc(pay)}</div>${pay && j.varies ? '<div class="meta">varies by location or level</div>' : ""}<div class="meta">${esc(fmtDate(j.posted || j.seen))}</div></div>
     <div class="actions">
       <a class="btn small primary" href="${esc(j.apply)}" target="_blank" rel="noopener">Apply ↗</a>
       <button class="btn small" data-act="desc" type="button" aria-expanded="false">Show description</button>
@@ -543,7 +552,7 @@ $("export").addEventListener("click", async () => {
   const btn = $("export"); btn.disabled = true; btn.textContent = "Preparing…";
   const jobs = await Promise.all(list.map(async j => ({
     company: j.company, title: j.title, location: j.loc, remote: j.remote, work_type: j.work,
-    salary_min: j.smin, salary_max: j.smax, posted: j.posted, url: j.url, apply_url: j.apply,
+    salary_min: j.smin, salary_max: j.smax, salary_varies: j.varies, posted: j.posted, url: j.url, apply_url: j.apply,
     description: await descriptionFor(j) })));
   const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), source: "JobScout",
     filters: { roles: S.roles, keywords: S.kw, levels: S.levels, remote: S.remote, places: S.places,
